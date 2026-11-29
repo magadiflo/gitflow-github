@@ -804,3 +804,235 @@ En **Settings → General → Pull Requests**:
 
 > ⚠️ Las ramas `release/*` y `hotfix/*` necesitan **dos integraciones**. Con la eliminación automática activada, GitHub
 > puede borrarlas después de la primera. Las eliminaremos manualmente.
+
+#### b) Proteger `main` y `develop`
+
+En **Settings → Rules → Rulesets → New ruleset → New branch ruleset**:
+
+| Opción                                                             | Valor                                                                    |
+|--------------------------------------------------------------------|--------------------------------------------------------------------------|
+| Ruleset name                                                       | `protect-main-and-develop`                                               |
+| Enforcement status                                                 | **Active**                                                               |
+| Bypass list                                                        | Vacía                                                                    |
+| Target branches                                                    | **Include default branch** (`main`) y **Include by pattern** → `develop` |
+| Restrict deletions                                                 | ✅                                                                       |
+| Block force pushes                                                 | ✅                                                                       |
+| Require a pull request before merging                              | ✅                                                                       |
+| ↳ Required approvals                                               | `1`                                                                      |
+| ↳ Dismiss stale pull request approvals when new commits are pushed | ✅                                                                       |
+| ↳ Require conversation resolution before merging                   | ✅                                                                       |
+| ↳ Allowed merge methods                                            | Solo **Merge**                                                           |
+
+- **Require a pull request:** impide el push directo.
+- **Required approvals:** exige la aprobación de otra persona con permiso de escritura.
+- **Dismiss stale approvals:** si entran cambios nuevos al PR, la aprobación anterior deja de valer.
+- **Conversation resolution:** no se puede hacer merge con comentarios de revisión sin resolver.
+- **Bypass list vacía:** las reglas se aplican también al dueño.
+
+Guarda con **Create**.
+
+> 💼 En una empresa también es común exigir que pase la **integración continua** (CI) antes del merge, usar un archivo
+> `CODEOWNERS` para asignar revisores y proteger los tags y las ramas `release/*`. Para mantener el foco en GitFlow,
+> aquí no los configuramos; en las releases respetamos las reglas por acuerdo del equipo.
+
+![08.png](assets/current/theory/08.png)
+
+### 9️⃣ Clonar y configurar a `dev-partner-lab`
+
+🧑‍💻 **`[dev-partner-lab]`**
+
+````bash
+magadiflo@SysEngJava UCRT64 ~
+$ cd M:
+
+magadiflo@SysEngJava UCRT64 /m
+$ mkdir M:/practice/dev-partner-lab
+
+magadiflo@SysEngJava UCRT64 /m
+$ cd practice/dev-partner-lab/
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab
+$ git clone https://github.com/magadiflo/gitflow-github-practice.git
+Cloning into 'gitflow-github-practice'...
+remote: Enumerating objects: 27, done.
+remote: Counting objects: 100% (27/27), done.
+remote: Compressing objects: 100% (15/15), done.
+remote: Total 27 (delta 0), reused 27 (delta 0), pack-reused 0 (from 0)
+Receiving objects: 100% (27/27), done.
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab
+$ cd gitflow-github-practice/
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git lg
+* 7733657 (HEAD -> main, origin/main, origin/develop, origin/HEAD) chore: initialize Spring Boot project
+````
+
+> ℹ️ **¿Qué es `origin/HEAD`?** Es una referencia local que indica cuál es la **rama predeterminada** del remoto
+> `origin`; en nuestro caso, `origin/main`. No es una rama de trabajo.
+>
+> - En el clon de `dev-partner-lab` aparece porque, al clonar, el repositorio remoto **ya tenía commits** y Git
+>   creó esa referencia.
+> - En el clon de `magadiflo` todavía no aparece porque lo clonamos cuando el repositorio **estaba vacío**.
+>
+> En versiones recientes de Git, un `git fetch origin` posterior puede crearla automáticamente. Si no aparece y se
+> necesita, podemos crearla con `git remote set-head origin --auto`.
+
+- `git remote set-head origin --auto`: consulta cuál es la rama predeterminada en `origin` y actualiza `origin/HEAD`
+  en tu clon. No cambia nada en GitHub.
+
+> 💡 **En conclusión:** en esta práctica no necesitamos hacer nada con `origin/HEAD`; **podemos ignorarlo**. Puede
+> servir como atajo hacia la rama predeterminada (por ejemplo, `git log origin`), pero aquí usaremos nombres
+> explícitos como `origin/main` u `origin/develop`.
+
+Configura la identidad **antes de hacer cualquier commit**:
+
+````bash
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config --local user.name "dev-partner-lab"
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config --local user.email "martin.g.diaz.flores@gmail.com"
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config --local --list
+core.repositoryformatversion=0
+core.filemode=false
+core.bare=false
+core.logallrefupdates=true
+core.symlinks=false
+core.ignorecase=true
+remote.origin.url=https://github.com/magadiflo/gitflow-github-practice.git
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+branch.main.remote=origin
+branch.main.merge=refs/heads/main
+user.name=dev-partner-lab
+user.email=martin.g.diaz.flores@gmail.com
+````
+
+**¿Qué hacen?** Definen la autoría solo para este clon y muestran su configuración local para comprobarla.
+
+- `--local`: guarda el valor en `.git/config` de **este repositorio**. La configuración local **tiene prioridad** sobre
+  la global.
+
+Comprueba el valor efectivo y el remoto:
+
+```bash
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config user.name
+dev-partner-lab
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config user.email
+martin.g.diaz.flores@gmail.com
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git remote -v
+origin  https://github.com/magadiflo/gitflow-github-practice.git (fetch)
+origin  https://github.com/magadiflo/gitflow-github-practice.git (push)
+```
+
+**¿Qué hace `git remote -v`?** Lista los repositorios remotos configurados.
+
+- `remote`: administra los remotos.
+- `-v` (*verbose*): muestra también las URL para descargar (*fetch*) y subir (*push*).
+
+> ℹ️ Dentro de un repositorio, `git config user.name` muestra el **valor efectivo**: si existe una configuración local,
+> normalmente prevalece; si no, Git usa la de un nivel más general, como la global. En cambio,
+> `git config --local user.name` consulta **solo la configuración local**. Lo mismo aplica para `user.email`.
+
+> 💡 GitHub usa el **correo del commit** para saber a qué cuenta pertenece. Por eso, el correo configurado en
+> `user.email` debe estar agregado y verificado en la cuenta `dev-partner-lab` de GitHub (**Settings → Emails**).
+> Así, GitHub mostrará sus commits asociados a ese usuario.
+
+Después de configurar la identidad en el **repositorio local** de `dev-partner-lab`, también debemos indicar con qué
+cuenta de GitHub se autenticará. Esto es **muy importante**: sin esta configuración, el clon heredaría `magadiflo` de
+nuestra configuración global para autenticarse, aunque los commits salieran a nombre de `dev-partner-lab`.
+Configúralo **antes del primer push**:
+
+````bash
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config --local credential.https://github.com.username "dev-partner-lab"
+
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config --local --list
+core.repositoryformatversion=0
+core.filemode=false
+core.bare=false
+core.logallrefupdates=true
+core.symlinks=false
+core.ignorecase=true
+remote.origin.url=https://github.com/magadiflo/gitflow-github-practice.git
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+branch.main.remote=origin
+branch.main.merge=refs/heads/main
+user.name=dev-partner-lab
+user.email=martin.g.diaz.flores@gmail.com
+credential.https://github.com.username=dev-partner-lab
+````
+
+**¿Qué hacen?** Definen la cuenta de GitHub con la que se autenticará este **repositorio local** y muestran su
+configuración local para comprobarla.
+
+- `--local credential.https://github.com.username "dev-partner-lab"`: indica que, en **este repositorio**, la cuenta
+  para autenticarse en GitHub es `dev-partner-lab`. Tiene prioridad sobre el valor global (`magadiflo`).
+
+#### 🔐 Autoría y autenticación no son lo mismo
+
+| Concepto          | Lo define                                                                                    | Responde a                           |
+|-------------------|----------------------------------------------------------------------------------------------|--------------------------------------|
+| **Autoría**       | `user.name` y `user.email`                                                                   | ¿Quién figura como autor del commit? |
+| **Autenticación** | La credencial usada por HTTPS (gestionada por GCM). `credential...username` indica la cuenta | ¿Con qué cuenta se hace el `push`?   |
+
+En nuestro caso, **GCM ya tiene guardadas las dos cuentas de GitHub**, porque las usamos en prácticas anteriores. Para
+verlas, ejecutamos:
+
+````bash
+C:\cmder
+$ git credential-manager github list
+magadiflo
+dev-partner-lab
+````
+
+**¿Qué hace?** Lista las cuentas de GitHub que tienen credenciales almacenadas en GCM.
+
+- `github`: usa los comandos específicos para GitHub.
+- `list`: muestra las cuentas guardadas.
+
+ℹ️ Para consultar la cuenta configurada, ejecuta `git config credential.https://github.com.username` dentro del
+repositorio.
+
+🧑‍💻 **`[dev-partner-lab]`**
+
+````bash
+magadiflo@SysEngJava UCRT64 /m/practice/dev-partner-lab/gitflow-github-practice (main)
+$ git config credential.https://github.com.username
+dev-partner-lab
+````
+
+👑 **`[magadiflo]`**
+
+````bash
+M:\practice\magadiflo\gitflow-github-practice (develop -> origin)
+$ git config credential.https://github.com.username
+magadiflo
+````
+
+> ℹ️ En el clon de `dev-partner-lab`, el valor viene de su configuración **local**. En el de `magadiflo`, como no
+> definimos una local, viene de la configuración **global**.
+
+Como ya está guardada la credencial de `dev-partner-lab`, en su primer `push` **GCM puede usarla sin pedir que
+iniciemos sesión**.
+
+Si es la primera vez que usas la cuenta en tu PC, o GCM necesita autenticarla nuevamente, te pedirá iniciar sesión.
+**Cuidado:** el navegador puede tener abierta la sesión de `magadiflo`. Autoriza desde un perfil o una ventana con la
+sesión de `dev-partner-lab` (si el diálogo ofrece un código de dispositivo, puedes ingresarlo en esa ventana).
+
+📖 **Referencia:** si necesitas iniciar sesión por primera vez, consulta
+[Primer push de dev-partner-lab: iniciar sesión con la cuenta correcta](https://github.com/magadiflo/trunk-based-development-github/blob/main/README.md#cambio-2-conflicto-en-un-push-directo-magadiflo-y-dev-partner-lab),
+donde documentamos ese proceso en otra práctica.
+
+> ✅ **Comprobación recomendada:** después del primer push de `dev-partner-lab`, abre en GitHub la vista **Activity**
+> del repositorio y verifica que el push figure a su nombre.
+
+---
