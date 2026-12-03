@@ -43,14 +43,15 @@ Pull Requests, revisiones, conflictos, releases y hotfixes.
 
 ### ⚡ Necesito...
 
-| Necesito...                             | Receta                          | Ejemplo completo               |
-|-----------------------------------------|---------------------------------|--------------------------------|
-| Crear una funcionalidad                 | [Feature](#receta-feature)      | [Escenario 1](#e1)             |
-| Corregir un PR rechazado                | [PR rechazado](#receta-rechazo) | [Escenario 2](#e2)             |
-| Resolver un conflicto                   | [Conflicto](#receta-conflicto)  | [Escenario 3](#e3)             |
-| Publicar una versión                    | [Release](#receta-release)      | [Escenarios 4](#e4) y [7](#e7) |
-| Corregir un error de producción         | [Hotfix](#receta-hotfix)        | [Escenario 5](#e5)             |
-| Hacer un hotfix con una release abierta | [Hotfix](#receta-hotfix)        | [Escenario 6](#e6)             |
+| Necesito...                                                                | Receta                          | Ejemplo completo               |
+|----------------------------------------------------------------------------|---------------------------------|--------------------------------|
+| Crear una funcionalidad                                                    | [Feature](#receta-feature)      | [Escenario 1](#e1)             |
+| Corregir un PR rechazado                                                   | [PR rechazado](#receta-rechazo) | [Escenario 2](#e2)             |
+| Resolver un conflicto                                                      | [Conflicto](#receta-conflicto)  | [Escenario 3](#e3)             |
+| Publicar una versión                                                       | [Release](#receta-release)      | [Escenarios 4](#e4) y [7](#e7) |
+| Corregir un error de producción                                            | [Hotfix](#receta-hotfix)        | [Escenario 5](#e5)             |
+| Hacer un hotfix con una release abierta                                    | [Hotfix](#receta-hotfix)        | [Escenario 6](#e6)             |
+| La release no se puede integrar en `develop` (`Can't automatically merge`) | [Release](#receta-release)      | [Escenario 4](#e4), paso 8     |
 
 ---
 
